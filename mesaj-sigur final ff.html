@@ -1,0 +1,447 @@
+<title>SafeText</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@400;600;700&display=swap">
+<style>
+/* Layout: o singură coloană îngustă, ca un ecran de chat. Sus caseta de verificare, dedesubt rezultatul cu un indicator de nivel în 3 trepte, apoi ajutor și lista de cuvinte. */
+:root{
+  --font-display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --font-body:"Nunito","Segoe UI",system-ui,sans-serif;
+  --bg:#EEF4F7; --surface:#FFFFFF; --ink:#12263A; --muted:#566878; --line:#D3DEE5;
+  --accent:#0B7A75; --accent-ink:#FFFFFF; --focus:#1D5FD6;
+  --ok-bg:#E1F2E9; --ok-fg:#14513A;
+  --y-bg:#FFF1BF; --y-fg:#5E4700;
+  --o-bg:#FFE0C6; --o-fg:#7A3500;
+  --r-bg:#FFD8D4; --r-fg:#7A1511; --redtxt:#C0201B;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1923; --surface:#152633; --ink:#E7EFF5; --muted:#9EB0BF; --line:#2B3F4F;
+    --accent:#46C6BC; --accent-ink:#052321; --focus:#7DB0FF;
+    --ok-bg:#133427; --ok-fg:#A6E4C4;
+    --y-bg:#3B3310; --y-fg:#F6E08F;
+    --o-bg:#42270F; --o-fg:#FFCFA3;
+    --r-bg:#44171A; --r-fg:#FFB9B3; --redtxt:#FF8A80;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1923; --surface:#152633; --ink:#E7EFF5; --muted:#9EB0BF; --line:#2B3F4F;
+  --accent:#46C6BC; --accent-ink:#052321; --focus:#7DB0FF;
+  --ok-bg:#133427; --ok-fg:#A6E4C4;
+  --y-bg:#3B3310; --y-fg:#F6E08F;
+  --o-bg:#42270F; --o-fg:#FFCFA3;
+  --r-bg:#44171A; --r-fg:#FFB9B3; --redtxt:#FF8A80;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:var(--font-body); font-size:16px; line-height:1.55;
+  padding-block:24px 40px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+h1,h2,h3,p,ol{margin:0}
+h1,h2,h3{text-wrap:balance}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+
+.head{display:flex;align-items:center;gap:14px}
+.logo{width:46px;height:46px;flex:none}
+.logo-shield{fill:var(--accent)}
+.logo-check{fill:none;stroke:var(--accent-ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+h1{font-family:var(--font-display);font-weight:700;font-size:34px;line-height:1.05}
+.tagline{color:var(--muted);margin-top:2px}
+.tagline .red{color:var(--redtxt);font-weight:800}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}
+.label{display:block;font-family:var(--font-display);font-weight:600;font-size:20px;margin-bottom:8px}
+textarea{
+  display:block;width:100%;min-height:120px;resize:vertical;
+  font:inherit;font-size:17px;color:var(--ink);background:var(--bg);
+  border:2px solid var(--line);border-radius:12px;padding:12px;
+}
+textarea:focus{border-color:var(--accent)}
+.tag[hidden]{display:none}
+.tag{display:inline-block;margin-top:10px;padding:3px 10px;border:1px dashed var(--muted);border-radius:8px;color:var(--muted);font-size:14px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{
+  font-family:var(--font-display);font-weight:600;font-size:18px;line-height:1.2;
+  min-height:46px;padding:8px 22px;border-radius:999px;cursor:pointer;
+  background:transparent;color:var(--ink);border:2px solid var(--line);
+}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.fine{font-size:14px;color:var(--muted)}
+.notice{border-left:6px solid var(--accent);font-size:14px;line-height:1.45}
+.notice ul{margin:0;padding-left:22px}
+.notice li+li{margin-top:6px}
+.card .fine{margin-top:12px}
+.note{font-size:14px;color:var(--muted)}
+
+.result{padding:0;overflow:hidden}
+.result[data-level="0"]{--t-bg:var(--ok-bg);--t-fg:var(--ok-fg)}
+.result[data-level="1"]{--t-bg:var(--y-bg);--t-fg:var(--y-fg)}
+.result[data-level="2"]{--t-bg:var(--o-bg);--t-fg:var(--o-fg)}
+.result[data-level="3"]{--t-bg:var(--r-bg);--t-fg:var(--r-fg)}
+.verdict{background:var(--t-bg);color:var(--t-fg);padding:18px 18px 20px;display:flex;flex-direction:column;gap:10px}
+.verdict-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.verdict .eyebrow{color:inherit;opacity:.85}
+.level-name{font-family:var(--font-display);font-weight:700;font-size:32px;line-height:1.05;margin-top:2px}
+.meter{display:flex;gap:6px}
+.meter span{width:36px;height:12px;border-radius:6px;background:currentColor;opacity:.2}
+.meter span.on{opacity:1}
+.verdict-text{font-size:17px}
+.result-body{padding:18px;display:flex;flex-direction:column;gap:22px}
+.group{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.h-sm{font-family:var(--font-display);font-weight:600;font-size:21px;line-height:1.2}
+.reassure{font-size:17px;font-weight:600;color:var(--focus);text-align:center}
+.empty{color:var(--muted);text-align:center;padding:24px 18px}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;
+  font-weight:600;font-size:15px;background:var(--c-bg);color:var(--c-fg);overflow-wrap:anywhere;
+}
+.chip[data-cat="insulte"]{--c-bg:var(--y-bg);--c-fg:var(--y-fg)}
+.chip[data-cat="excludere"]{--c-bg:var(--o-bg);--c-fg:var(--o-fg)}
+.chip[data-cat="amenintari"]{--c-bg:var(--r-bg);--c-fg:var(--r-fg)}
+.chip[data-cat="santaj"]{--c-bg:var(--r-bg);--c-fg:var(--r-fg)}
+.chip button{background:none;border:0;color:inherit;font:inherit;font-size:18px;line-height:1;cursor:pointer;padding:0 2px}
+
+.steps{list-style:none;padding:0;display:flex;flex-direction:column;gap:12px;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding-left:42px;min-height:28px}
+.steps li::before{
+  content:counter(s);position:absolute;left:0;top:-1px;width:30px;height:30px;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;
+  font-family:var(--font-display);font-weight:700;font-size:17px;
+}
+.reportBox{width:100%;min-height:140px;font-size:15px}
+
+.help{display:flex;flex-direction:column;gap:14px}
+.help h2,.words summary{font-family:var(--font-display);font-weight:600;font-size:22px;line-height:1.2}
+.help h2{font-size:19px;line-height:1.3}
+.hrow{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.hnum{font-family:var(--font-display);font-weight:700;font-size:32px;line-height:1;color:var(--accent);min-width:4.4ch;user-select:all}
+.htext{flex:1 1 200px;min-width:0}
+
+.words summary{cursor:pointer}
+.words[open] summary{margin-bottom:10px}
+.words .group{margin-top:18px}
+.addform{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-top:14px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field.grow{flex:1 1 180px}
+.field label{font-size:14px;font-weight:700;color:var(--muted)}
+input,select{
+  font:inherit;font-size:16px;color:var(--ink);background:var(--bg);
+  border:2px solid var(--line);border-radius:10px;padding:8px 12px;min-height:46px;min-width:0;width:100%;
+}
+input:focus,select:focus{border-color:var(--accent)}
+.addform .btn{width:auto}
+#addNote{margin-top:10px;min-height:1.4em}
+.foot{padding:0 4px}
+
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<div class="wrap">
+  <header class="head">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path class="logo-shield" d="M24 4 40 10v13c0 10-7 18-16 21C15 41 8 33 8 23V10z"/><path class="logo-check" d="m16 24 6 6 11-12"/></svg>
+    <div>
+      <h1>SafeText</h1>
+      <p class="tagline">Lipește un mesaj primit în căsuța de mai jos și verifică dacă poate fi <span class="red">Cyberbullying</span>.</p>
+    </div>
+  </header>
+
+  <section class="card notice" aria-label="Despre cum funcționează aplicația">
+    <ul>
+      <li>SafeText nu înțelege unele glume, ironia sau contextul integral al mesajului analizat.</li>
+      <li>Dacă simți că un mesaj primit te rănește și că ai putea fi o victimă a Cyberbullying-ului, dincolo de nivelul de avertizare afișat de aplicație, este indicat să vorbești cu un adult de încredere.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <label class="label" for="msg">Mesajul primit de tine</label>
+    <textarea id="msg" rows="4" placeholder="Aici lipește mesajul pe care vrei să îl verifici"></textarea>
+    <p class="tag" id="exampleTag" hidden>Exemplu inventat. Șterge-l și lipește mesajul tău.</p>
+    <div class="actions">
+      <button class="btn primary" id="checkBtn" type="button">Verifică mesajul</button>
+      <button class="btn" id="clearBtn" type="button">Șterge</button>
+    </div>
+    <p class="fine">Textul lipit rămâne pe dispozitivul tău. Nu se trimite nicăieri.</p>
+  </section>
+
+  <div id="result" aria-live="polite"></div>
+
+  <section class="card help">
+    <h2>Încearcă să vorbești cât mai curând cu părinții tăi sau cu dirigintele tău, înainte de a suna și a cere ajutor la numerele de mai jos.</h2>
+    <div class="hrow">
+      <span class="hnum">119</span>
+      <p class="htext"><strong>Telefonul Copilului.</strong> Apelul este gratuit.</p>
+    </div>
+    <div class="hrow">
+      <span class="hnum">112</span>
+      <p class="htext"><strong>Număr de urgență.</strong> Sună dacă ești în pericol chiar acum.</p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/*PURE-START*/
+const CATS={
+  amenintari:{name:"Amenințări"},
+  santaj:{name:"Șantaj"},
+  excludere:{name:"Excludere și umilire"},
+  insulte:{name:"Jigniri și ton agresiv"}
+};
+const LEVELS=[
+  {name:"Nimic găsit",text:"Nu am găsit tiparele pe care le știu. Asta nu înseamnă că mesajul e în regulă. Dacă te-a supărat, spune unui adult."},
+  {name:"Atenție",text:"Mesajul are un semn care poate răni. Poate fi o glumă între prieteni sau poate fi cyberbullying. Tu știi cel mai bine cum te-ai simțit."},
+  {name:"Grav",text:"Mesajul are mai multe semne de cyberbullying sau un semn care se repetă. Nu trebuie să rezolvi singur."},
+  {name:"Foarte grav",text:"Mesajul conține o amenințare sau un șantaj. Vorbește imediat cu un adult de încredere. Dacă ești în pericol acum, sună la 112."}
+];
+const LEET={"0":"o","1":"i","3":"e","4":"a","5":"s","7":"t","@":"a","$":"s"};
+
+function normChar(c){
+  if(LEET[c]) return LEET[c];
+  const n=c.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+  return (n.length===1 && n>="a" && n<="z") ? n : " ";
+}
+function tokens(text){
+  let s="";
+  for(let i=0;i<text.length;i++) s+=normChar(text[i]);
+  s=s.replace(/(.)\1+/g,"$1");
+  const parts=s.split(" ").filter(Boolean);
+  const out=[]; let run=[];
+  const flush=()=>{ if(run.length>=3) out.push(run.join("")); else out.push(...run); run=[]; };
+  for(const p of parts){ if(p.length===1) run.push(p); else { flush(); out.push(p); } }
+  flush();
+  return out;
+}
+
+/* Reguli de tipar (nu o listă de cuvinte). Textul este curățat înainte:
+   litere mici, fără diacritice, cifre ca litere, litere repetate reduse la una. */
+const FUT="(?:o sa|am sa|ai sa|are sa|voi|vom)";
+const GAP="(?: [a-z]{1,3}){0,2}";
+const WHO="(?:tuturor|toti|toata|toate|clasei|clasa|scolii|scoala|parintilor|profesor\\w*|diriginte\\w*|grup\\w*|peste tot|internet\\w*|oricui)";
+const RULES=[
+  /* ȘANTAJ: promisiunea că mesajul/secretul ajunge la mulți */
+  {cat:"santaj",label:"Spune că va da mesajul sau secretul mai departe",
+   re:new RegExp("\\b"+FUT+GAP+"(?: [a-z]+){0,2} (?:spun|zic|arat|trimit|postez|public|dau mai departe|distribui|povestesc|afisez|impart)"+GAP+"(?: [a-z]+){0,4}? "+WHO+"\\b")},
+  {cat:"santaj",label:"Spune că toți vor afla",
+   re:new RegExp("\\b(?:o sa|ai sa) (?:afle|vada|stie) "+WHO+"\\b|\\bo sa afle (?:toata|toti|toate|oricine)\\b")},
+  {cat:"santaj",label:"Cere ceva, altfel se întâmplă ceva rău",
+   re:new RegExp("\\bdaca nu (?:[a-z]+ ){1,6}(?:atunci |ci )?"+FUT+"\\b")},
+  {cat:"santaj",label:"Spune că are poze, filmări sau secrete",
+   re:/\b(?:am|stiu|detin) (?:pozele|poza|filmarea|filmari|captura|capturile|conversatia|secretul|secretele)\b/},
+  {cat:"santaj",label:"Spune că va posta sau trimite poza",
+   re:/\b(?:postez|trimit|public|dau) (?:poza|pozele|filmarea|captura|conversatia|secretul)\b/},
+  {cat:"santaj",label:"Spune că te dă de gol",
+   re:/\bte (?:dau|expun|dezvalui)(?: de gol)?\b|\bte dau de gol\b/},
+  /* AMENINȚĂRI */
+  {cat:"amenintari",label:"Amenință cu bătaia sau cu răul",
+   re:/\bte (?:bat|omor|lovesc|snopesc|fac praf|distrug|gasesc|prind|sparg|inec|rup)\b/},
+  {cat:"amenintari",label:"Spune că vei regreta",
+   re:/\b(?:ai sa|o sa|vei) (?:regreti|platesti|vezi|plangi)\b/},
+  {cat:"amenintari",label:"Spune că știe unde locuiești sau te așteaptă",
+   re:/\bstiu unde (?:locuiesti|stai|esti)\b|\bte astept (?:dupa|la|in|afara)\b|\bte urmaresc\b/},
+  /* EXCLUDERE ȘI UMILIRE */
+  {cat:"excludere",label:"Spune că nimeni nu te vrea",
+   re:/\bnimeni nu (?:te|vrea|vorbeste|place|iubeste|vine|conteaza)\b|\bnu te (?:vrea|place|vrem|primim|invitam|suporta) (?:nimeni|nimic|aici)?|\bnu te (?:vrem|primim|invitam|suporta)\b/},
+  {cat:"excludere",label:"Spune că nu ești binevenit",
+   re:/\bnu (?:esti|mai esti) (?:invitat|binevenit|dorit|bine venit)\b/},
+  {cat:"excludere",label:"Te scoate sau te trimite din grup",
+   re:/\b(?:iesi|pleaca|dispari) din (?:grup|clasa|chat|conversatie)\b|\bte (?:scoatem|am scos|scot) din (?:grup|clasa|chat)\b/},
+  {cat:"excludere",label:"Spune că toți râd de tine",
+   re:/\b(?:toti|toata lumea|toata clasa) (?:rade|rad|radem|se amuza) de tine\b|\bte facem de rusine\b/},
+  {cat:"excludere",label:"Spune că nu ai prieteni",
+   re:/\b(?:nu|n) ai (?:prieteni|pe nimeni)\b|\besti singur\b|\bnu mai (?:vorbim|vorbi|sta|te joci) cu (?:tine|noi|mine)\b/},
+  /* JIGNIRI ȘI TON AGRESIV */
+  {cat:"insulte",label:"Spune că nu ești bun de nimic",
+   re:/\bnu esti (?:bun|buna|destul|capabil)(?: de nimic)?\b|\besti de (?:ras|rusine|nimic)\b/},
+  {cat:"insulte",label:"Îți spune ce ești (posibilă jignire)",
+   re:/\besti (?:un|o|atat de|asa de|mare|cel mai|cea mai) (?!prieten|bun|drag|frumos|super|minun|geniu|campion)[a-z]{3,}\b/},
+  {cat:"insulte",label:"Îți urează răul sau spune că te urăște",
+   re:/\bsa (?:dispari|mori|te ascunzi|pleci)\b|\bte urasc\b|\bnu te suport\b/},
+  {cat:"insulte",label:"Scris cu MAJUSCULE (țipăt)",
+   test:function(raw){ const w=raw.match(/\b[A-ZĂÂÎȘȚ]{3,}\b/g)||[]; return w.length>=3 ? w.length : 0; }}
+];
+function analyze(text){
+  const T=tokens(text).join(" ");
+  const found=[];
+  for(const r of RULES){
+    let count=0;
+    if(r.re){
+      const g=new RegExp(r.re.source,"g");
+      const m=T.match(g);
+      count=m?m.length:0;
+    }else{
+      count=r.test(text)?1:0;
+    }
+    if(count>0) found.push({cat:r.cat,word:r.label,count:count});
+  }
+  return found;
+}
+function levelOf(found){
+  if(found.some(f=>f.cat==="amenintari"||f.cat==="santaj")) return 3;
+  if(!found.length) return 0;
+  const repeated=found.some(f=>f.count>1);
+  return (found.length>=2||repeated) ? 2 : 1;
+}
+/*PURE-END*/
+
+const ORDER=["santaj","amenintari","excludere","insulte"];
+const EXAMPLE="Ești prost și nimeni nu te vrea în grupul nostru.";
+const STEPS=[
+  [],
+  [["Păstrează dovada acestui mesaj.","Fă o captură de ecran!"],["Nu răspunde mesajului!",""]],
+  [["Păstrează dovada acestui mesaj.","Fă o captură de ecran!"],["Nu răspunde mesajului!",""],["Blochează persoana!",""],["Vorbește cu un adult de încredere","(mama, tata, bunic, profesor)!"]],
+  [["Păstrează dovada acestui mesaj.","Fă o captură de ecran!"],["Nu răspunde și blochează persoana!",""],["Vorbește imediat cu un adult de încredere","(mama, tata, bunic, profesor)!"],["Serviciul „Telefonul Copilului”:","119"]]
+];
+const $=id=>document.getElementById(id);
+function el(tag,cls,text){
+  const e=document.createElement(tag);
+  if(cls) e.className=cls;
+  if(text!=null) e.textContent=text;
+  return e;
+}
+
+function buildReport(msg,found,lvl){
+  const d=new Date();
+  const when=d.toLocaleDateString("ro-RO")+" "+d.toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit"});
+  return [
+    "Raport SafeText",
+    "Data: "+when,
+    "Nivel: "+LEVELS[lvl].name,
+    "Mesajul primit:",
+    msg.trim(),
+    "Semne găsite: "+found.map(f=>f.word).join(", ")
+  ].join("\n");
+}
+
+function render(msg){
+  const box=$("result");
+  box.replaceChildren();
+  if(!msg.trim()){
+    const c=el("section","card empty");
+    c.appendChild(el("p",null,"Lipește un mesaj mai sus și apasă „Verifică mesajul”. Rezultatul va apărea aici."));
+    box.appendChild(c);
+    return;
+  }
+  const found=analyze(msg);
+  const lvl=levelOf(found);
+  const info=LEVELS[lvl];
+
+  const card=el("section","card result");
+  card.dataset.level=String(lvl);
+  const v=el("div","verdict");
+  const top=el("div","verdict-top");
+  const left=el("div");
+  left.appendChild(el("p","eyebrow","Nivel de avertizare"));
+  left.appendChild(el("h2","level-name",info.name));
+  top.appendChild(left);
+  const meter=el("div","meter");
+  meter.setAttribute("role","img");
+  meter.setAttribute("aria-label","Nivel "+lvl+" din 3");
+  for(let i=1;i<=3;i++) meter.appendChild(el("span",i<=lvl?"on":""));
+  top.appendChild(meter);
+  v.appendChild(top);
+  v.appendChild(el("p","verdict-text",info.text));
+  card.appendChild(v);
+
+  if(lvl>0){
+    const body=el("div","result-body");
+
+    const found_g=el("div","group");
+    found_g.appendChild(el("h3","h-sm","Ce am găsit"));
+    ORDER.forEach(cat=>{
+      const items=found.filter(f=>f.cat===cat);
+      if(!items.length) return;
+      const g=el("div","group");
+      g.appendChild(el("p","eyebrow",CATS[cat].name));
+      const chips=el("div","chips");
+      items.forEach(f=>{ const c=el("span","chip",f.word); c.dataset.cat=cat; chips.appendChild(c); });
+      g.appendChild(chips);
+      found_g.appendChild(g);
+    });
+    body.appendChild(found_g);
+
+    body.appendChild(el("p","reassure","Nu e vina ta! Un mesaj răutăcios spune ceva despre cel care îl scrie, nu despre tine."));
+
+    const steps=el("div","group");
+    steps.appendChild(el("h3","h-sm","Ce faci acum"));
+    const ol=el("ol","steps");
+    STEPS[lvl].forEach(s=>{
+      const li=el("li");
+      li.appendChild(el("strong",null,s[0]));
+      if(s[1]) li.appendChild(document.createTextNode(" "+s[1]));
+      ol.appendChild(li);
+    });
+    steps.appendChild(ol);
+    body.appendChild(steps);
+
+    const copyG=el("div","group");
+    const copyBtn=el("button","btn","Copiază un raport pentru un adult");
+    copyBtn.type="button";
+    const note=el("p","note");
+    note.setAttribute("role","status");
+    copyBtn.addEventListener("click",async()=>{
+      const text=buildReport(msg,found,lvl);
+      try{
+        await navigator.clipboard.writeText(text);
+        note.textContent="Copiat. Lipește-l într-un mesaj către un adult de încredere.";
+      }catch(e){
+        note.textContent="Nu am putut copia automat. Selectează textul de mai jos și copiază-l.";
+        let ta=body.querySelector("textarea");
+        if(!ta){ ta=el("textarea","reportBox"); ta.readOnly=true; ta.setAttribute("aria-label","Raport pentru un adult"); body.appendChild(ta); }
+        ta.value=text; ta.focus(); ta.select();
+      }
+    });
+    copyG.appendChild(copyBtn);
+    copyG.appendChild(note);
+    body.appendChild(copyG);
+
+    card.appendChild(body);
+  }
+  box.appendChild(card);
+}
+
+function scrollToResult(){
+  try{
+    const calm=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    $("result").scrollIntoView({behavior:calm?"auto":"smooth",block:"start"});
+  }catch(e){}
+}
+
+$("checkBtn").addEventListener("click",()=>{
+  try{
+    render($("msg").value);
+  }catch(err){
+    const box=$("result");
+    box.replaceChildren();
+    const c=el("section","card empty");
+    c.appendChild(el("p",null,"Aplicația nu a putut verifica mesajul. Eroare: "+(err&&err.message?err.message:"necunoscută")+". Dacă mesajul te îngrijorează, vorbește cu un adult de încredere."));
+    box.appendChild(c);
+  }
+  scrollToResult();
+});
+$("clearBtn").addEventListener("click",()=>{
+  $("msg").value="";
+  $("exampleTag").hidden=true;
+  render("");
+  $("msg").focus();
+});
+$("msg").addEventListener("input",()=>{ $("exampleTag").hidden=true; });
+
+render("");
+})();
+</script>
