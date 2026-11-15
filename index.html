@@ -1,4 +1,4 @@
-<title>SafeText</title>
+<title>FeelSafe</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -153,22 +153,22 @@ input:focus,select:focus{border-color:var(--accent)}
   <header class="head">
     <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path class="logo-shield" d="M24 4 40 10v13c0 10-7 18-16 21C15 41 8 33 8 23V10z"/><path class="logo-check" d="m16 24 6 6 11-12"/></svg>
     <div>
-      <h1>SafeText</h1>
-      <p class="tagline">Lipește un mesaj primit în căsuța de mai jos și verifică dacă poate fi <span class="red">Cyberbullying</span>.</p>
+      <h1>FeelSafe</h1>
+      <p class="tagline">Pune un mesaj primit în căsuța de mai jos și verifică dacă poate fi <span class="red">Cyberbullying</span>.</p>
     </div>
   </header>
 
   <section class="card notice" aria-label="Despre cum funcționează aplicația">
     <ul>
-      <li>SafeText nu înțelege unele glume, ironia sau contextul integral al mesajului analizat.</li>
+      <li>FeelSafe nu înțelege unele glume, ironia sau contextul integral al mesajului analizat.</li>
       <li>Dacă simți că un mesaj primit te rănește și că ai putea fi o victimă a Cyberbullying-ului, dincolo de nivelul de avertizare afișat de aplicație, este indicat să vorbești cu un adult de încredere.</li>
     </ul>
   </section>
 
   <section class="card">
     <label class="label" for="msg">Mesajul primit de tine</label>
-    <textarea id="msg" rows="4" placeholder="Aici lipește mesajul pe care vrei să îl verifici"></textarea>
-    <p class="tag" id="exampleTag" hidden>Exemplu inventat. Șterge-l și lipește mesajul tău.</p>
+    <textarea id="msg" rows="4" placeholder="Pune aici mesajul pe care vrei să îl verifici"></textarea>
+    <p class="tag" id="exampleTag" hidden>Exemplu inventat. Șterge-l și pune mesajul tău.</p>
     <div class="actions">
       <button class="btn primary" id="checkBtn" type="button">Verifică mesajul</button>
       <button class="btn" id="clearBtn" type="button">Șterge</button>
@@ -249,7 +249,7 @@ const RULES=[
    re:/\bte (?:dau|expun|dezvalui)(?: de gol)?\b|\bte dau de gol\b/},
   /* AMENINȚĂRI */
   {cat:"amenintari",label:"Amenință cu bătaia sau cu răul",
-   re:/\bte (?:bat|omor|lovesc|snopesc|fac praf|distrug|gasesc|prind|sparg|inec|rup)\b/},
+   re:/\bte (?:bat|omor|lovesc|snopesc|fac praf|distrug|gasesc|prind|sparg|inec|rup)\b(?! (?:la|cu) (?:joc|fotbal|sah|baschet|tenis|mate|alerg|desen|cursa|ping|minecraft|fifa|fortnite|roblox|carti|remi|table|volei|handbal|inot|concurs|test|nota|note|scor|puncte|vitez))/},
   {cat:"amenintari",label:"Spune că vei regreta",
    re:/\b(?:ai sa|o sa|vei) (?:regreti|platesti|vezi|plangi)\b/},
   {cat:"amenintari",label:"Spune că știe unde locuiești sau te așteaptă",
@@ -270,6 +270,19 @@ const RULES=[
    re:/\bnu esti (?:bun|buna|destul|capabil)(?: de nimic)?\b|\besti de (?:ras|rusine|nimic)\b/},
   {cat:"insulte",label:"Îți spune ce ești (posibilă jignire)",
    re:/\besti (?:un|o|atat de|asa de|mare|cel mai|cea mai) (?!prieten|bun|drag|frumos|super|minun|geniu|campion)[a-z]{3,}\b/},
+  /* JIGNIRI DESPRE ASPECT / CORP (neg:true = nu se numără dacă înainte scrie „nu”) */
+  {cat:"insulte",label:"Jignește aspectul sau corpul tău",neg:true,
+   re:new RegExp("\\besti (?:atat de |asa de |foarte |prea |asa |mult |complet |total )?(?:urat|urata|uratei|hidos|hidoasa|scarbos|scarboasa|dezgustator|dezgustatoare|gras|grasa|grasan|grasana|pitic|bubos|bubosa|slabanog|slabanoaga)\\b"
+     +"|\\b(?:arati|aratai) (?:atat de |asa de |foarte |prea |asa )?(?:urat|groaznic|hidos|ciudat|dezgustator|scarbos|ingrozitor|rau)\\b"
+     +"|\\b(?:arati|aratai) ca (?:un|o) (?!star|print|zeu|zeit|model|actor|actrit|bebelus|ingeras|om|barbat|femeie|film|fotomodel|vedeta|campion|rege|regin|erou|eroin|pro|boss|legend|zan|pui|papusa|inger)[a-z]{3,}\\b"
+     +"|\\b(?:uratule|uratino|grasule|grasano|grasanule|piticule|bubosule|ochelaristule|burtosule|slabanogule|scarbosule)\\b"
+     +"|\\bmananci ca (?:un|o) (?:porc|scroafa|vaca|animal|cal|magar|nesimtit|disperat)\\b"
+     +"|\\bai (?:burta|fata|nasul|picioare\\w*|parul|dintii|urechile|coapsele|obrajii|ochii)(?: [a-z]+){0,2} (?:urat\\w*|ciudat\\w*|hidos\\w*|scarbos\\w*|de porc|de cal)\\b|\\bai (?:burta|nasul|coapsele|obrajii)(?: [a-z]+){0,1} (?:mare|mari)\\b")},
+  /* JIGNIRI DESPRE INTELIGENȚĂ / NOTE */
+  {cat:"insulte",label:"Jignește inteligența sau notele tale",neg:true,
+   re:new RegExp("\\besti (?:atat de |asa de |foarte |prea |asa |mult |complet |total )?(?:prost(?! dispus| crescut| educat)|proasta(?! dispusa| crescuta| educata)|prosti|tampit|tampita|idiot|idioata|retardat|retardata|handicapat|handicapata|cretin|cretina|bou|magar|magarita|ratat|ratata|loser|nul|nula|incapabil|inutil|inutila|neinteligent|neinteligenta|stupid|stupida|mongol|mongoloid|debil|debila|nesimtit|nesimtita|fraier|fraiera|labagiu|ciudat|ciudata|jalnic|jalnica|patetic|patetica)\\b"
+     +"|\\b(?:prostule|prostito|prostilor|tampitule|tampitilor|idiotule|idiotilor|cretinule|cretino|retardatule|handicapatule|ratatule|labagiule|fraierule|fraiero|nesimtitule|nesimtito|magarule|magarito|mongolule|debilule|debilo|inutilule|incapabilule)\\b"
+     +"|\\bnu ai (?:creier|minte|nicio sansa|nici o sansa|cap)\\b|\\besti (?:slab|slaba|nul|nula|varza) la\\b")},
   {cat:"insulte",label:"Îți urează răul sau spune că te urăște",
    re:/\bsa (?:dispari|mori|te ascunzi|pleci)\b|\bte urasc\b|\bnu te suport\b/},
   {cat:"insulte",label:"Scris cu MAJUSCULE (țipăt)",
@@ -282,8 +295,13 @@ function analyze(text){
     let count=0;
     if(r.re){
       const g=new RegExp(r.re.source,"g");
-      const m=T.match(g);
-      count=m?m.length:0;
+      let m;
+      while((m=g.exec(T))!==null){
+        if(m[0].length===0){ g.lastIndex++; continue; }
+        /* dacă înainte scrie „nu” (ex. „nu ești prost”), nu numărăm */
+        if(r.neg && /(?:^|\s)nu (?:mai )?$/.test(T.slice(Math.max(0,m.index-8),m.index))) continue;
+        count++;
+      }
     }else{
       count=r.test(text)?1:0;
     }
@@ -319,7 +337,7 @@ function buildReport(msg,found,lvl){
   const d=new Date();
   const when=d.toLocaleDateString("ro-RO")+" "+d.toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit"});
   return [
-    "Raport SafeText",
+    "Raport FeelSafe",
     "Data: "+when,
     "Nivel: "+LEVELS[lvl].name,
     "Mesajul primit:",
@@ -333,7 +351,7 @@ function render(msg){
   box.replaceChildren();
   if(!msg.trim()){
     const c=el("section","card empty");
-    c.appendChild(el("p",null,"Lipește un mesaj mai sus și apasă „Verifică mesajul”. Rezultatul va apărea aici."));
+    c.appendChild(el("p",null,"Pune un mesaj mai sus și apasă „Verifică mesajul”. Rezultatul va apărea aici."));
     box.appendChild(c);
     return;
   }
