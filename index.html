@@ -470,9 +470,9 @@ function reasons(found,base,lvl,ans){
 function extraTips(lvl,ans,found){
   const t=[];
   const danger=found.some(f=>CATS[f.cat].w>=3);
-  if(ans.freq==="des"||ans.freq==="cateva") t.push(["Notează când s-a întâmplat fiecare mesaj.","Data și ce scria te ajută când vorbești cu un adult."]);
   if(ans.feel==="gluma"&&lvl>0) t.push([danger?"Chiar dacă pare o glumă, un astfel de mesaj nu este în regulă.":"Dacă a fost o glumă între prieteni, e în regulă.",danger?"Spune unui adult.":"Dacă te deranjează totuși, poți spune: „Nu-mi place, te rog să nu mai scrii așa.”"]);
   if(ans.feel==="suparat") t.push(["E normal să fii supărat.","Ce simți contează. Vorbește cu cineva în care ai încredere."]);
+  if(ans.feel==="speriat") t.push(["E normal să te sperii.","Nu ești singur. Vorbește cât mai repede cu un adult în care ai încredere."]);
   return t;
 }
 function render(msg,ans){
@@ -509,7 +509,7 @@ function render(msg,ans){
     ["Atenție","Grav","Foarte grav"].forEach((n,i)=>sc.appendChild(el("div",(i+1<=lvl?"on":"")+(i+1===lvl?" cur":""),n)));
     v.appendChild(sc);
   }
-  const RAISED={1:"Mesajul în sine pare mic, dar contează cum te simți tu. Spune unui adult dacă se repetă.",2:"Mesajele de acest fel te afectează. Nu trebuie să rezolvi singur: vorbește cu un adult de încredere.",3:"Primești des mesaje care te rănesc sau te-ai speriat. Vorbește imediat cu un adult de încredere. Poți suna gratuit la 119."};
+  const RAISED={1:"Mesajul în sine pare inofensiv, dar contează cum te simți tu. Spune unui adult dacă se repetă.",2:"Mesajele de acest fel te afectează. Nu trebuie să rezolvi singur: vorbește cu un adult de încredere.",3:"Primești des mesaje care te rănesc sau te-ai speriat. Vorbește imediat cu un adult de încredere. Poți suna gratuit la 119."};
   const vtext=found.some(f=>f.cat==="autovatamare")?SELFHARM_TEXT:((lvl>baseLvl&&RAISED[lvl]&&baseLvl<3)?RAISED[lvl]:info.text);
   v.appendChild(el("p","verdict-text",vtext));
   const rs=reasons(found,baseLvl,lvl,ans);
