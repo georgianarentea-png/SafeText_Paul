@@ -140,6 +140,9 @@ textarea:focus{border-color:var(--accent)}
   background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;
   font-family:var(--font-display);font-weight:700;font-size:17px;
 }
+.why{background:color-mix(in srgb,var(--surface) 55%,transparent);border-radius:12px;padding:10px 12px;color:var(--ink)}
+.why-t{font-weight:800;font-size:14.5px;margin-bottom:4px}
+.why ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.4}
 .qbox{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
 .qq{font-weight:700;margin-bottom:6px}
 .qopts{display:flex;flex-wrap:wrap;gap:8px}
@@ -434,12 +437,38 @@ const QS=[
   {k:"feel",q:"Cum te-ai simțit când l-ai citit?",o:[["gluma","A fost o glumă"],["suparat","Supărat"],["speriat","Speriat"]]}
 ];
 /* Răspunsurile elevului pot crește nivelul: contează și ce simte cel care primește mesajul. */
+/* Regula: răspunsurile pot urca nivelul cu CEL MULT o treaptă.
+   „Foarte grav” vine fie dintr-un pericol în mesaj, fie dintr-un mesaj „Grav” primit des sau care te sperie. */
 function adjust(lvl,ans){
-  let up=0;
-  if(ans.freq==="des") up++;
-  if(ans.feel==="speriat") up++;
-  if(lvl===0 && up>0) return 1;
+  const up=(ans.freq==="des"||ans.feel==="speriat")?1:0;
   return Math.min(3,lvl+up);
+}
+/* De ce acest nivel? – explicație pe înțelesul elevului */
+function reasons(found,base,lvl,ans){
+  const r=[];
+  const n=f=>found.filter(x=>x.cat===f).reduce((a,x)=>a+x.count,0);
+  const danger=found.filter(f=>CATS[f.cat].w>=3).map(f=>CATS[f.cat].name.toLowerCase());
+  const pts=scoreOf(found);
+  if(danger.length) r.push("Mesajul conține "+[...new Set(danger)].join(" și ")+". Acesta este un pericol pentru siguranța ta, așa că nivelul este Foarte grav, oricât de scurt ar fi mesajul.");
+  else if(pts>=2) r.push("Am găsit "+pts+" semne care rănesc (jigniri sau excludere). Mai multe semne înseamnă nivelul Grav.");
+  else if(pts===1) r.push("Am găsit un singur semn care rănește. Un semn înseamnă nivelul Atenție.");
+  if(lvl>base){
+    const why=[];
+    if(ans.freq==="des") why.push("primești des astfel de mesaje");
+    if(ans.feel==="speriat") why.push("te-ai speriat");
+    if(base===0) r.push("Nu am găsit cuvinte care rănesc, dar ai spus că "+why.join(" și că ")+". Ce simți tu contează, așa că nivelul este Atenție.");
+    else r.push("Ai spus că "+why.join(" și că ")+", așa că nivelul a urcat cu o treaptă. Asta poate însemna Cyberbullying, nu o ceartă de o zi.");
+  }
+  return r;
+}
+/* Sfaturi în plus, după răspunsurile elevului */
+function extraTips(lvl,ans,found){
+  const t=[];
+  const danger=found.some(f=>CATS[f.cat].w>=3);
+  if(ans.freq==="des"||ans.freq==="cateva") t.push(["Notează când s-a întâmplat fiecare mesaj.","Data și ce scria te ajută când vorbești cu un adult."]);
+  if(ans.feel==="gluma"&&lvl>0) t.push([danger?"Chiar dacă pare o glumă, un astfel de mesaj nu este în regulă.":"Dacă a fost o glumă între prieteni, e în regulă.",danger?"Spune unui adult.":"Dacă te deranjează totuși, poți spune: „Nu-mi place, te rog să nu mai scrii așa.”"]);
+  if(ans.feel==="suparat") t.push(["E normal să fii supărat.","Ce simți contează. Vorbește cu cineva în care ai încredere."]);
+  return t;
 }
 function render(msg,ans){
   ans=ans||{};
@@ -475,10 +504,18 @@ function render(msg,ans){
     ["Atenție","Grav","Foarte grav"].forEach((n,i)=>sc.appendChild(el("div",(i+1<=lvl?"on":"")+(i+1===lvl?" cur":""),n)));
     v.appendChild(sc);
   }
-  const RAISED={2:"Mesajele de acest fel te afectează. Nu trebuie să rezolvi singur: vorbește cu un adult de încredere.",3:"Primești des mesaje care te rănesc sau te-ai speriat. Vorbește imediat cu un adult de încredere. Poți suna gratuit la 119."};
+  const RAISED={1:"Mesajul în sine pare mic, dar contează cum te simți tu. Spune unui adult dacă se repetă.",2:"Mesajele de acest fel te afectează. Nu trebuie să rezolvi singur: vorbește cu un adult de încredere.",3:"Primești des mesaje care te rănesc sau te-ai speriat. Vorbește imediat cu un adult de încredere. Poți suna gratuit la 119."};
   const vtext=found.some(f=>f.cat==="autovatamare")?SELFHARM_TEXT:((lvl>baseLvl&&RAISED[lvl]&&baseLvl<3)?RAISED[lvl]:info.text);
   v.appendChild(el("p","verdict-text",vtext));
-  if(lvl>baseLvl) v.appendChild(el("p","verdict-text","Am crescut nivelul după răspunsurile tale. Contează ce simți tu, nu doar cuvintele din mesaj."));
+  const rs=reasons(found,baseLvl,lvl,ans);
+  if(rs.length){
+    const wb=el("div","why");
+    wb.appendChild(el("p","why-t","De ce acest nivel?"));
+    const ul=el("ul");
+    rs.forEach(x=>ul.appendChild(el("li",null,x)));
+    wb.appendChild(ul);
+    v.appendChild(wb);
+  }
   card.appendChild(v);
 
   const qb=el("div","qbox");
@@ -512,7 +549,7 @@ function render(msg,ans){
       g.dataset.cat=cat;
       g.appendChild(el("p","eyebrow cathead",CATS[cat].name));
       const chips=el("div","chips");
-      items.forEach(f=>{ const c=el("span","chip",f.word); c.dataset.cat=cat; chips.appendChild(c); });
+      items.forEach(f=>{ const c=el("span","chip",f.word+(f.count>1?" (×"+f.count+")":"")); c.dataset.cat=cat; chips.appendChild(c); });
       g.appendChild(chips);
       found_g.appendChild(g);
     });
@@ -529,7 +566,7 @@ function render(msg,ans){
     const steps=el("div","panel");
     steps.appendChild(el("h3","h-sm","Ce faci acum"));
     const ol=el("ol","steps");
-    STEPS[lvl].forEach(s=>{
+    STEPS[lvl].concat(extraTips(lvl,ans,found)).forEach(s=>{
       const li=el("li");
       li.appendChild(el("strong",null,s[0]));
       if(s[1]) li.appendChild(document.createTextNode(" "+s[1]));
