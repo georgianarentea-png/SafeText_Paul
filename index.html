@@ -140,6 +140,11 @@ textarea:focus{border-color:var(--accent)}
   background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;
   font-family:var(--font-display);font-weight:700;font-size:17px;
 }
+.qbox{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.qq{font-weight:700;margin-bottom:6px}
+.qopts{display:flex;flex-wrap:wrap;gap:8px}
+.qopt{font:inherit;font-size:15px;font-weight:600;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.qopt.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .copybtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;font-size:16px;padding-left:14px;padding-right:14px;white-space:nowrap;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .copybtn:hover{filter:brightness(1.08);border-color:var(--accent)}
 .copybtn svg{width:20px;height:20px;flex:none}
@@ -407,7 +412,9 @@ function el(tag,cls,text){
   return e;
 }
 
-function buildReport(msg,found,lvl){
+function buildReport(msg,found,lvl,ans){
+  ans=ans||{};
+  const lab=(k)=>{const Q=QS.find(q=>q.k===k);const o=Q.o.find(x=>x[0]===ans[k]);return o?o[1]:"nespecificat";};
   const d=new Date();
   const when=d.toLocaleDateString("ro-RO")+" "+d.toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit"});
   return [
@@ -416,11 +423,26 @@ function buildReport(msg,found,lvl){
     "Nivel: "+LEVELS[lvl].name,
     "Mesajul primit:",
     msg.trim(),
-    "Semne găsite: "+found.map(f=>f.word).join(", ")
+    "Semne găsite: "+(found.length?found.map(f=>f.word).join(", "):"niciunul"),
+    "De câte ori: "+lab("freq"),
+    "Cum m-am simțit: "+lab("feel")
   ].join("\n");
 }
 
-function render(msg){
+const QS=[
+  {k:"freq",q:"De câte ori ai primit astfel de mesaje?",o:[["unu","O dată"],["cateva","De câteva ori"],["des","Des"]]},
+  {k:"feel",q:"Cum te-ai simțit când l-ai citit?",o:[["gluma","A fost o glumă"],["suparat","Supărat"],["rau","Foarte rău"],["speriat","Speriat"]]}
+];
+/* Răspunsurile elevului pot crește nivelul: contează și ce simte cel care primește mesajul. */
+function adjust(lvl,ans){
+  let up=0;
+  if(ans.freq==="des") up++;
+  if(ans.feel==="rau"||ans.feel==="speriat") up++;
+  if(lvl===0 && up>0) return 1;
+  return Math.min(3,lvl+up);
+}
+function render(msg,ans){
+  ans=ans||{};
   const box=$("result");
   box.replaceChildren();
   if(!msg.trim()){
@@ -430,7 +452,8 @@ function render(msg){
     return;
   }
   const found=analyze(msg);
-  const lvl=levelOf(found);
+  const baseLvl=levelOf(found);
+  const lvl=adjust(baseLvl,ans);
   const info=LEVELS[lvl];
 
   const card=el("section","card result");
@@ -452,14 +475,36 @@ function render(msg){
     ["Atenție","Grav","Foarte grav"].forEach((n,i)=>sc.appendChild(el("div",(i+1<=lvl?"on":"")+(i+1===lvl?" cur":""),n)));
     v.appendChild(sc);
   }
-  v.appendChild(el("p","verdict-text",found.some(f=>f.cat==="autovatamare")?SELFHARM_TEXT:info.text));
+  const RAISED={2:"Mesajele de acest fel te afectează. Nu trebuie să rezolvi singur: vorbește cu un adult de încredere.",3:"Primești des mesaje care te rănesc sau te simți foarte rău. Vorbește imediat cu un adult de încredere. Poți suna gratuit la 119."};
+  const vtext=found.some(f=>f.cat==="autovatamare")?SELFHARM_TEXT:((lvl>baseLvl&&RAISED[lvl]&&baseLvl<3)?RAISED[lvl]:info.text);
+  v.appendChild(el("p","verdict-text",vtext));
+  if(lvl>baseLvl) v.appendChild(el("p","verdict-text","Am crescut nivelul după răspunsurile tale. Contează ce simți tu, nu doar cuvintele din mesaj."));
   card.appendChild(v);
+
+  const qb=el("div","qbox");
+  qb.appendChild(el("p","eyebrow","Spune-ne mai mult (opțional)"));
+  QS.forEach(Q=>{
+    const g=el("div","qgroup");
+    g.appendChild(el("p","qq",Q.q));
+    const row=el("div","qopts");
+    Q.o.forEach(([val,lab])=>{
+      const b=el("button","qopt"+(ans[Q.k]===val?" on":""),lab);
+      b.type="button";
+      b.setAttribute("aria-pressed",ans[Q.k]===val?"true":"false");
+      b.addEventListener("click",()=>{ const n=Object.assign({},ans); n[Q.k]=(ans[Q.k]===val?undefined:val); render(msg,n); });
+      row.appendChild(b);
+    });
+    g.appendChild(row);
+    qb.appendChild(g);
+  });
+  card.appendChild(qb);
 
   if(lvl>0){
     const body=el("div","result-body");
 
     const found_g=el("div","panel");
     found_g.appendChild(el("h3","h-sm","Ce am găsit"));
+    if(!found.length) found_g.appendChild(el("p",null,"Nu am găsit cuvinte anume, dar contează cum te-ai simțit."));
     ORDER.forEach(cat=>{
       const items=found.filter(f=>f.cat===cat);
       if(!items.length) return;
@@ -500,7 +545,7 @@ function render(msg){
     const note=el("p","note");
     note.setAttribute("role","status");
     copyBtn.addEventListener("click",async()=>{
-      const text=buildReport(msg,found,lvl);
+      const text=buildReport(msg,found,lvl,ans);
       try{
         await navigator.clipboard.writeText(text);
         note.textContent="Copiat. Lipește-l într-un mesaj către un adult de încredere.";
