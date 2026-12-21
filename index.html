@@ -140,8 +140,13 @@ textarea:focus{border-color:var(--accent)}
   background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;
   font-family:var(--font-display);font-weight:700;font-size:17px;
 }
-.why{background:color-mix(in srgb,var(--surface) 55%,transparent);border-radius:12px;padding:10px 12px;color:var(--ink)}
-.why-t{font-weight:800;font-size:14.5px;margin-bottom:4px}
+.why{align-self:flex-start;background:color-mix(in srgb,var(--surface) 55%,transparent);border-radius:12px;padding:7px 12px;color:var(--ink)}
+.why[open]{align-self:stretch}
+.why-t{font-weight:800;font-size:14.5px;cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}
+.why-t::-webkit-details-marker{display:none}
+.why-t::after{content:"▾";font-size:13px;transition:transform .15s}
+.why[open] .why-t::after{transform:rotate(180deg)}
+.why[open] .why-t{margin-bottom:6px}
 .why ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.4}
 .qbox{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
 .qq{font-weight:700;margin-bottom:6px}
@@ -449,15 +454,15 @@ function reasons(found,base,lvl,ans){
   const n=f=>found.filter(x=>x.cat===f).reduce((a,x)=>a+x.count,0);
   const danger=found.filter(f=>CATS[f.cat].w>=3).map(f=>CATS[f.cat].name.toLowerCase());
   const pts=scoreOf(found);
-  if(danger.length) r.push("Mesajul conține "+[...new Set(danger)].join(" și ")+". Acesta este un pericol pentru siguranța ta, așa că nivelul este Foarte grav, oricât de scurt ar fi mesajul.");
-  else if(pts>=2) r.push("Am găsit "+pts+" semne care rănesc (jigniri sau excludere). Mai multe semne înseamnă nivelul Grav.");
-  else if(pts===1) r.push("Am găsit un singur semn care rănește. Un semn înseamnă nivelul Atenție.");
+  if(danger.length) r.push("Mesajul conține "+[...new Set(danger)].join(" și ")+" → Foarte grav.");
+  else if(pts>=2) r.push("Am găsit "+pts+" semne care rănesc → Grav.");
+  else if(pts===1) r.push("Am găsit un semn care rănește → Atenție.");
   if(lvl>base){
     const why=[];
     if(ans.freq==="des") why.push("primești des astfel de mesaje");
     if(ans.feel==="speriat") why.push("te-ai speriat");
-    if(base===0) r.push("Nu am găsit cuvinte care rănesc, dar ai spus că "+why.join(" și că ")+". Ce simți tu contează, așa că nivelul este Atenție.");
-    else r.push("Ai spus că "+why.join(" și că ")+", așa că nivelul a urcat cu o treaptă. Asta poate însemna Cyberbullying, nu o ceartă de o zi.");
+    if(base===0) r.push("Ai spus că "+why.join(" și că ")+" → Atenție. Ce simți tu contează.");
+    else r.push("Ai spus că "+why.join(" și că ")+" → nivelul a urcat o treaptă.");
   }
   return r;
 }
@@ -509,8 +514,10 @@ function render(msg,ans){
   v.appendChild(el("p","verdict-text",vtext));
   const rs=reasons(found,baseLvl,lvl,ans);
   if(rs.length){
-    const wb=el("div","why");
-    wb.appendChild(el("p","why-t","De ce acest nivel?"));
+    const wb=el("details","why");
+    if(ans._whyOpen) wb.open=true;
+    wb.addEventListener("toggle",()=>{ ans._whyOpen=wb.open; });
+    wb.appendChild(el("summary","why-t","De ce acest nivel?"));
     const ul=el("ul");
     rs.forEach(x=>ul.appendChild(el("li",null,x)));
     wb.appendChild(ul);
