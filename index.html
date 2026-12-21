@@ -1,4 +1,4 @@
-<title>FeelSafe</title>
+<title>SafeText</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -88,39 +88,61 @@ textarea:focus{border-color:var(--accent)}
 .result[data-level="1"]{--t-bg:var(--y-bg);--t-fg:var(--y-fg)}
 .result[data-level="2"]{--t-bg:var(--o-bg);--t-fg:var(--o-fg)}
 .result[data-level="3"]{--t-bg:var(--r-bg);--t-fg:var(--r-fg)}
-.verdict{background:var(--t-bg);color:var(--t-fg);padding:18px 18px 20px;display:flex;flex-direction:column;gap:10px}
+.verdict{background:var(--t-bg);color:var(--t-fg);padding:20px 18px 18px;display:flex;flex-direction:column;gap:12px}
+.vhead{display:flex;align-items:center;gap:14px}
+.vicon{flex:none;width:52px;height:52px;border-radius:16px;background:var(--t-fg);color:var(--t-bg);display:grid;place-items:center}
+.vicon svg{width:30px;height:30px}
+.scale{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:2px}
+.scale div{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:700;letter-spacing:.02em;opacity:.45}
+.scale div::before{content:"";height:8px;border-radius:4px;background:currentColor;opacity:.35}
+.scale div.on{opacity:1}
+.scale div.on::before{opacity:1}
+.scale div.cur{text-decoration:underline;text-underline-offset:3px}
 .verdict-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .verdict .eyebrow{color:inherit;opacity:.85}
-.level-name{font-family:var(--font-display);font-weight:700;font-size:32px;line-height:1.05;margin-top:2px}
+.level-name{font-family:var(--font-display);font-weight:700;font-size:34px;line-height:1;margin-top:2px}
 .meter{display:flex;gap:6px}
 .meter span{width:36px;height:12px;border-radius:6px;background:currentColor;opacity:.2}
 .meter span.on{opacity:1}
-.verdict-text{font-size:17px}
-.result-body{padding:18px;display:flex;flex-direction:column;gap:22px}
+.verdict-text{font-size:16.5px;line-height:1.5}
+.result-body{padding:18px;display:flex;flex-direction:column;gap:18px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:14px 14px 16px;display:flex;flex-direction:column;gap:12px}
+.cathead{display:flex;align-items:center;gap:8px}
+.cathead::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--dot)}
+.reassure-box{display:flex;gap:12px;align-items:flex-start;background:color-mix(in srgb,var(--focus) 9%,var(--surface));border-radius:14px;padding:14px}
+.reassure-box svg{flex:none;width:26px;height:26px;color:var(--focus);margin-top:1px}
+.reassure-box p{margin:0;font-size:16px;line-height:1.45;color:var(--ink)}
+.reassure-box strong{color:var(--focus)}
 .group{display:flex;flex-direction:column;gap:10px}
 .eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.h-sm{font-family:var(--font-display);font-weight:600;font-size:21px;line-height:1.2}
+.h-sm{font-family:var(--font-display);font-weight:700;font-size:20px;line-height:1.2}
 .reassure{font-size:17px;font-weight:600;color:var(--focus);text-align:center}
 .empty{color:var(--muted);text-align:center;padding:24px 18px}
 
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{
-  display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;
-  font-weight:600;font-size:15px;background:var(--c-bg);color:var(--c-fg);overflow-wrap:anywhere;
+  display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:10px;
+  font-weight:700;font-size:14.5px;line-height:1.3;background:var(--c-bg);color:var(--c-fg);overflow-wrap:anywhere;
 }
+.group[data-cat="insulte"]{--dot:#C99A00}.group[data-cat="excludere"]{--dot:#D9741F}.group[data-cat="amenintari"],.group[data-cat="santaj"],.group[data-cat="autovatamare"]{--dot:#C0201B}
 .chip[data-cat="insulte"]{--c-bg:var(--y-bg);--c-fg:var(--y-fg)}
 .chip[data-cat="excludere"]{--c-bg:var(--o-bg);--c-fg:var(--o-fg)}
 .chip[data-cat="amenintari"]{--c-bg:var(--r-bg);--c-fg:var(--r-fg)}
 .chip[data-cat="santaj"]{--c-bg:var(--r-bg);--c-fg:var(--r-fg)}
+.chip[data-cat="autovatamare"]{--c-bg:var(--r-bg);--c-fg:var(--r-fg)}
 .chip button{background:none;border:0;color:inherit;font:inherit;font-size:18px;line-height:1;cursor:pointer;padding:0 2px}
 
-.steps{list-style:none;padding:0;display:flex;flex-direction:column;gap:12px;counter-reset:s}
-.steps li{counter-increment:s;position:relative;padding-left:42px;min-height:28px}
+.steps{list-style:none;padding:0;display:flex;flex-direction:column;gap:0;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:10px 0 10px 44px;min-height:30px;line-height:1.4}
+.steps li+li{border-top:1px solid var(--line)}
 .steps li::before{
-  content:counter(s);position:absolute;left:0;top:-1px;width:30px;height:30px;border-radius:50%;
+  content:counter(s);position:absolute;left:0;top:8px;width:30px;height:30px;border-radius:50%;
   background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;
   font-family:var(--font-display);font-weight:700;font-size:17px;
 }
+.copybtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;font-size:16px;padding-left:14px;padding-right:14px;white-space:nowrap;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.copybtn:hover{filter:brightness(1.08);border-color:var(--accent)}
+.copybtn svg{width:20px;height:20px;flex:none}
 .reportBox{width:100%;min-height:140px;font-size:15px}
 
 .help{display:flex;flex-direction:column;gap:14px}
@@ -153,14 +175,14 @@ input:focus,select:focus{border-color:var(--accent)}
   <header class="head">
     <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path class="logo-shield" d="M24 4 40 10v13c0 10-7 18-16 21C15 41 8 33 8 23V10z"/><path class="logo-check" d="m16 24 6 6 11-12"/></svg>
     <div>
-      <h1>FeelSafe</h1>
+      <h1>SafeText</h1>
       <p class="tagline">Pune un mesaj primit în căsuța de mai jos și verifică dacă poate fi <span class="red">Cyberbullying</span>.</p>
     </div>
   </header>
 
   <section class="card notice" aria-label="Despre cum funcționează aplicația">
     <ul>
-      <li>FeelSafe nu înțelege unele glume, ironia sau contextul integral al mesajului analizat.</li>
+      <li>SafeText nu înțelege unele glume, ironia sau contextul integral al mesajului analizat.</li>
       <li>Dacă simți că un mesaj primit te rănește și că ai putea fi o victimă a Cyberbullying-ului, dincolo de nivelul de avertizare afișat de aplicație, este indicat să vorbești cu un adult de încredere.</li>
     </ul>
   </section>
@@ -198,10 +220,11 @@ input:focus,select:focus{border-color:var(--accent)}
 
 /*PURE-START*/
 const CATS={
-  amenintari:{name:"Amenințări"},
-  santaj:{name:"Șantaj"},
-  excludere:{name:"Excludere și umilire"},
-  insulte:{name:"Jigniri și ton agresiv"}
+  autovatamare:{name:"Îndemn la autovătămare",w:3},
+  amenintari:{name:"Amenințări",w:3},
+  santaj:{name:"Șantaj",w:3},
+  excludere:{name:"Excludere și umilire",w:1},
+  insulte:{name:"Jigniri și ton agresiv",w:1}
 };
 const LEVELS=[
   {name:"Nimic găsit",text:"Nu am găsit tiparele pe care le știu. Asta nu înseamnă că mesajul e în regulă. Dacă te-a supărat, spune unui adult."},
@@ -209,87 +232,124 @@ const LEVELS=[
   {name:"Grav",text:"Mesajul are mai multe semne de cyberbullying sau un semn care se repetă. Nu trebuie să rezolvi singur."},
   {name:"Foarte grav",text:"Mesajul conține o amenințare sau un șantaj. Vorbește imediat cu un adult de încredere. Dacă ești în pericol acum, sună la 112."}
 ];
+const SELFHARM_TEXT="Nimeni nu are dreptul să-ți spună așa ceva. Vorbește chiar acum cu un adult de încredere. Poți suna gratuit oricând la Telefonul Copilului: 119.";
 const LEET={"0":"o","1":"i","3":"e","4":"a","5":"s","7":"t","@":"a","$":"s"};
+
+/* Cuvinte-cheie pentru care acceptăm o literă greșită (ex. „disparj”, „prostt”). */
+const KEYWORDS=["prost","prostule","proasta","prostii","tampit","tampita","tampitule","idiot","idiotule","cretin","cretinule","ratat","ratata","ratatule","fraier","fraiera","fraierule","inutil","inutila","inutilule","handicapat","retardat","nesimtit","nesimtito","jalnic","jalnica","patetic","gras","grasa","grasan","grasule","grasano","uratule","urata","dispari","omoara","sinucide","nimeni","tuturor","regreti","postez","publica","prieteni","incredere","groaznic","dezgustator","scarbos","scarboasa","ciudat","ciudata"];
 
 function normChar(c){
   if(LEET[c]) return LEET[c];
-  const n=c.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+  const n=c.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
   return (n.length===1 && n>="a" && n<="z") ? n : " ";
+}
+function collapse(w){ return w.replace(/(.)\1+/g,"$1"); }
+const KW=KEYWORDS.map(collapse);
+const KWSET=new Set(KW);
+/* distanța de editare: 1 = o literă în plus, în minus sau schimbată */
+function near1(a,b){
+  if(a===b) return true;
+  const la=a.length, lb=b.length;
+  if(Math.abs(la-lb)>1) return false;
+  let i=0,j=0,diff=0;
+  while(i<la&&j<lb){
+    if(a[i]===b[j]){i++;j++;continue;}
+    if(++diff>1) return false;
+    if(la>lb) i++; else if(lb>la) j++; else {i++;j++;}
+  }
+  return diff+(la-i)+(lb-j)<=1;
+}
+function fixTypo(w){
+  if(w.length<5 || KWSET.has(w)) return w;
+  for(const k of KW){ if(k.length>=5 && near1(w,k)) return k; }
+  return w;
 }
 function tokens(text){
   let s="";
   for(let i=0;i<text.length;i++) s+=normChar(text[i]);
-  s=s.replace(/(.)\1+/g,"$1");
+  s=collapse(s);
   const parts=s.split(" ").filter(Boolean);
   const out=[]; let run=[];
   const flush=()=>{ if(run.length>=3) out.push(run.join("")); else out.push(...run); run=[]; };
   for(const p of parts){ if(p.length===1) run.push(p); else { flush(); out.push(p); } }
   flush();
-  return out;
+  return out.map(fixTypo);
 }
 
-/* Reguli de tipar (nu o listă de cuvinte). Textul este curățat înainte:
-   litere mici, fără diacritice, cifre ca litere, litere repetate reduse la una. */
-const FUT="(?:o sa|am sa|ai sa|are sa|voi|vom)";
+/* Reguli de tipar. Textul este curățat înainte: litere mici, fără diacritice,
+   cifre ca litere, litere repetate reduse la una, o literă greșită corectată. */
+const FUT="(?:o sa|am sa|ai sa|are sa|voi|vom|vor)";
 const GAP="(?: [a-z]{1,3}){0,2}";
-const WHO="(?:tuturor|toti|toata|toate|clasei|clasa|scolii|scoala|parintilor|profesor\\w*|diriginte\\w*|grup\\w*|peste tot|internet\\w*|oricui)";
+const WHO="(?:tuturor|toti|toata|toate|clasei|clasa|scolii|scoala|parintilor|parintii|profesor\\w*|diriginte\\w*|grup\\w*|peste tot|internet\\w*|oricui|lumea)";
+const INSULT="(?:prost|proasta|prosti|prostilor|prostule|prostito|tampit|tampita|tampitule|idiot|idioata|idiotule|idiotilor|cretin|cretina|cretinule|cretino|retardat|retardata|retardatule|handicapat|handicapata|handicapatule|debil|debila|debilule|ratat|ratata|ratatule|loser|fraier|fraiera|fraierule|fraiero|inutil|inutila|inutilule|nesimtit|nesimtita|nesimtitule|nesimtito|jalnic|jalnica|patetic|patetica|bou|magar|magarule|grasan|grasana|grasule|grasano|grasanule|uratule|uratino|labagiu|labagiule|scarbos|scarboasa|scarbosule|varza|penibil|penibila|penibilule)";
+const NOTME="(?<!\\b(?:sunt|am fost|eram|ma simt|e|este|era|film\\w*|joc\\w*|nota|vreme|zi|ide|idei|alegere|treaba|calitate|cam) )";
 const RULES=[
-  /* ȘANTAJ: promisiunea că mesajul/secretul ajunge la mulți */
-  {cat:"santaj",label:"Spune că va da mesajul sau secretul mai departe",
+  /* ÎNDEMN LA AUTOVĂTĂMARE (cel mai grav) */
+  {cat:"autovatamare",label:"Îți spune să-ți faci rău",
+   re:/\b(?:omoara|sinucide|spanzura|arunca|taie) te\b|\bia ti zilele\b|\bdispari de pe (?:fata pamantului|lume)\b|\bdu te (?:si )?(?:mori|te omoara|te sinucide)\b|\bsa mori\b|\bmori(?! de (?:ras|foame|frig|plictiseala|cald|curiozitate|dragul))\b|\bkys\b/},
+  {cat:"autovatamare",label:"Spune că nu meriți să trăiești",
+   re:/\bnu meriti sa (?:traiesti|existi)\b|\bmai bine (?:ai muri|n ai exista|nu ai exista|nu te nasteai)\b|\blumea (?:ar fi|e) mai buna fara tine\b|\bnu ar trebui sa (?:existi|traiesti)\b/},
+  /* ȘANTAJ */
+  {cat:"santaj",label:"Spune că va da mesajul sau secretul mai departe",unless:/^ (?:ca|cat de) (?:ai (?:luat|castigat|reusit|fost premiat)|esti (?:cel mai bun|cea mai buna|super|tare|un campion))/,
    re:new RegExp("\\b"+FUT+GAP+"(?: [a-z]+){0,2} (?:spun|zic|arat|trimit|postez|public|dau mai departe|distribui|povestesc|afisez|impart)"+GAP+"(?: [a-z]+){0,4}? "+WHO+"\\b")},
-  {cat:"santaj",label:"Spune că toți vor afla",
-   re:new RegExp("\\b(?:o sa|ai sa) (?:afle|vada|stie) "+WHO+"\\b|\\bo sa afle (?:toata|toti|toate|oricine)\\b")},
+  {cat:"santaj",label:"Spune că toți vor afla sau vedea",
+   re:new RegExp("\\b(?:o sa|ai sa|vor) (?:afle|vada|stie) "+WHO+"\\b|\\bo sa afle (?:toata|toti|toate|oricine)\\b|\\b"+WHO+"(?: [a-z]+){0,1} (?:o sa vada|o sa afle|vede|vad|afla|primeste)\\b")},
   {cat:"santaj",label:"Cere ceva, altfel se întâmplă ceva rău",
-   re:new RegExp("\\bdaca nu (?:[a-z]+ ){1,6}(?:atunci |ci )?"+FUT+"\\b")},
+   re:new RegExp("\\bdaca nu (?:[a-z]+ ){1,6}(?:atunci |ci )?(?:"+FUT+"|te (?:bat|omor)|postez|public)\\b(?! (?:eu )?(?:lectiile|tema|temele|notitele))|\\b(?:sau|altfel|ori)\\b(?: [a-z]+){0,5} (?:vede|vad|vada|afla|afle|primeste|postez|public|trimit|te bat|te omor|o patesti|spun)\\b")},
+  {cat:"santaj",label:"Îți cere bani, parola sau poze",
+   re:/\b(?:da|dati|trimite|trimiteti|vreau)(?: mi| ne)?(?: [a-z]+){0,3} (?:bani|lei|euro|parola|codul|poze|pozele|poza)\b/},
   {cat:"santaj",label:"Spune că are poze, filmări sau secrete",
    re:/\b(?:am|stiu|detin) (?:pozele|poza|filmarea|filmari|captura|capturile|conversatia|secretul|secretele)\b/},
   {cat:"santaj",label:"Spune că va posta sau trimite poza",
-   re:/\b(?:postez|trimit|public|dau) (?:poza|pozele|filmarea|captura|conversatia|secretul)\b/},
+   re:/\b(?:postez|trimit|public|dau|pun) (?:poza|pozele|filmarea|captura|conversatia|secretul)\b|\b(?:o|le) (?:pun|postez|public) pe (?:grup|net|internet|story|insta\w*|tik\w*)\b/},
   {cat:"santaj",label:"Spune că te dă de gol",
-   re:/\bte (?:dau|expun|dezvalui)(?: de gol)?\b|\bte dau de gol\b/},
+   re:/\bte (?:dau|expun|dezvalui)(?: de gol)?\b/},
   /* AMENINȚĂRI */
   {cat:"amenintari",label:"Amenință cu bătaia sau cu răul",
-   re:/\bte (?:bat|omor|lovesc|snopesc|fac praf|distrug|gasesc|prind|sparg|inec|rup)\b(?! (?:la|cu) (?:joc|fotbal|sah|baschet|tenis|mate|alerg|desen|cursa|ping|minecraft|fifa|fortnite|roblox|carti|remi|table|volei|handbal|inot|concurs|test|nota|note|scor|puncte|vitez))/},
+   re:/\bte (?:bat|omor|lovesc|snopesc|fac praf|distrug|gasesc|prind|sparg|inec|rup|termin|calc)\b(?! (?:la|cu|in) (?:joc|fotbal|sah|baschet|tenis|mate|alerg|desen|cursa|ping|minecraft|fifa|fortnite|roblox|carti|remi|table|volei|handbal|inot|concurs|test|nota|note|scor|puncte|vitez))|\biti (?:rup|sparg|fac felul|arat eu)\b|\besti mort\b/},
   {cat:"amenintari",label:"Spune că vei regreta",
-   re:/\b(?:ai sa|o sa|vei) (?:regreti|platesti|vezi|plangi)\b/},
+   re:/\b(?:ai sa|o sa|vei) (?:regreti|platesti|vezi|plangi|o patesti)\b|\blas ca (?:vezi|vei vedea|ai sa vezi)\b|\bo (?:sa )?(?:o )?patesti\b|\b(?:o sa|ai sa|iti va) (?:ti |iti )?para rau\b/},
   {cat:"amenintari",label:"Spune că știe unde locuiești sau te așteaptă",
-   re:/\bstiu unde (?:locuiesti|stai|esti)\b|\bte astept (?:dupa|la|in|afara)\b|\bte urmaresc\b/},
+   re:/\bstiu unde (?:locuiesti|stai|esti)\b|\bte astept (?:dupa|afara)\b|\bte urmaresc\b/},
   /* EXCLUDERE ȘI UMILIRE */
   {cat:"excludere",label:"Spune că nimeni nu te vrea",
-   re:/\bnimeni nu (?:te|vrea|vorbeste|place|iubeste|vine|conteaza)\b|\bnu te (?:vrea|place|vrem|primim|invitam|suporta) (?:nimeni|nimic|aici)?|\bnu te (?:vrem|primim|invitam|suporta)\b/},
+   re:/\bnimeni nu (?:te|vrea|vorbeste|place|iubeste|vine|conteaza)\b|\bnu te (?:suporta|place|vrea|iubeste) nimeni\b|\bnu te (?:vrea|place|vrem|primim|invitam|suporta)\b/},
   {cat:"excludere",label:"Spune că nu ești binevenit",
    re:/\bnu (?:esti|mai esti) (?:invitat|binevenit|dorit|bine venit)\b/},
   {cat:"excludere",label:"Te scoate sau te trimite din grup",
-   re:/\b(?:iesi|pleaca|dispari) din (?:grup|clasa|chat|conversatie)\b|\bte (?:scoatem|am scos|scot) din (?:grup|clasa|chat)\b/},
+   re:/\b(?:iesi|pleaca|dispari|cara te) din (?:grup\w*|clasa|chat|conversatie)\b|\bte (?:scoatem|am scos|scot) din (?:grup\w*|clasa|chat)\b/},
   {cat:"excludere",label:"Spune că toți râd de tine",
-   re:/\b(?:toti|toata lumea|toata clasa) (?:rade|rad|radem|se amuza) de tine\b|\bte facem de rusine\b/},
+   re:/\b(?:toti|toata lumea|toata clasa|toata scoala) (?:rade|rad|radem|se amuza) de tine\b|\bte facem de rusine\b/},
   {cat:"excludere",label:"Spune că nu ai prieteni",
    re:/\b(?:nu|n) ai (?:prieteni|pe nimeni)\b|\besti singur\b|\bnu mai (?:vorbim|vorbi|sta|te joci) cu (?:tine|noi|mine)\b/},
   /* JIGNIRI ȘI TON AGRESIV */
-  {cat:"insulte",label:"Spune că nu ești bun de nimic",
-   re:/\bnu esti (?:bun|buna|destul|capabil)(?: de nimic)?\b|\besti de (?:ras|rusine|nimic)\b/},
-  {cat:"insulte",label:"Îți spune ce ești (posibilă jignire)",
-   re:/\besti (?:un|o|atat de|asa de|mare|cel mai|cea mai) (?!prieten|bun|drag|frumos|super|minun|geniu|campion)[a-z]{3,}\b/},
-  /* JIGNIRI DESPRE ASPECT / CORP (neg:true = nu se numără dacă înainte scrie „nu”) */
+  {cat:"insulte",label:"Spune că nu ești bun de nimic",neg:true,
+   re:/\bnu esti (?:bun|buna|destul|capabil)(?: de nimic)?\b|\besti (?:de ras|o rusine|de rusine|de nimic)\b/},
   {cat:"insulte",label:"Jignește aspectul sau corpul tău",neg:true,
-   re:new RegExp("\\besti (?:atat de |asa de |foarte |prea |asa |mult |complet |total )?(?:urat|urata|uratei|hidos|hidoasa|scarbos|scarboasa|dezgustator|dezgustatoare|gras|grasa|grasan|grasana|pitic|bubos|bubosa|slabanog|slabanoaga)\\b"
+   re:new RegExp("\\b(?:esti|ce) (?:atat de |asa de |foarte |prea |asa |mult |complet |total |cam )?(?:urat|urata|hidos|hidoasa|scarbos|scarboasa|dezgustator|dezgustatoare|gras|grasa|pitic|bubos|bubosa|slabanog|slabanoaga|ciudat|ciudata)\\b"
+     +"|(?<=\\besti\\b.{0,40})\\b(?:si|dar si) (?:urat|urata|gras|grasa|ciudat|ciudata|hidos|hidoasa|prost|proasta)\\b"
      +"|\\b(?:arati|aratai) (?:atat de |asa de |foarte |prea |asa )?(?:urat|groaznic|hidos|ciudat|dezgustator|scarbos|ingrozitor|rau)\\b"
      +"|\\b(?:arati|aratai) ca (?:un|o) (?!star|print|zeu|zeit|model|actor|actrit|bebelus|ingeras|om|barbat|femeie|film|fotomodel|vedeta|campion|rege|regin|erou|eroin|pro|boss|legend|zan|pui|papusa|inger)[a-z]{3,}\\b"
-     +"|\\b(?:uratule|uratino|grasule|grasano|grasanule|piticule|bubosule|ochelaristule|burtosule|slabanogule|scarbosule)\\b"
-     +"|\\bmananci ca (?:un|o) (?:porc|scroafa|vaca|animal|cal|magar|nesimtit|disperat)\\b"
-     +"|\\bai (?:burta|fata|nasul|picioare\\w*|parul|dintii|urechile|coapsele|obrajii|ochii)(?: [a-z]+){0,2} (?:urat\\w*|ciudat\\w*|hidos\\w*|scarbos\\w*|de porc|de cal)\\b|\\bai (?:burta|nasul|coapsele|obrajii)(?: [a-z]+){0,1} (?:mare|mari)\\b")},
-  /* JIGNIRI DESPRE INTELIGENȚĂ / NOTE */
-  {cat:"insulte",label:"Jignește inteligența sau notele tale",neg:true,
-   re:new RegExp("\\besti (?:atat de |asa de |foarte |prea |asa |mult |complet |total )?(?:prost(?! dispus| crescut| educat)|proasta(?! dispusa| crescuta| educata)|prosti|tampit|tampita|idiot|idioata|retardat|retardata|handicapat|handicapata|cretin|cretina|bou|magar|magarita|ratat|ratata|loser|nul|nula|incapabil|inutil|inutila|neinteligent|neinteligenta|stupid|stupida|mongol|mongoloid|debil|debila|nesimtit|nesimtita|fraier|fraiera|labagiu|ciudat|ciudata|jalnic|jalnica|patetic|patetica)\\b"
-     +"|\\b(?:prostule|prostito|prostilor|tampitule|tampitilor|idiotule|idiotilor|cretinule|cretino|retardatule|handicapatule|ratatule|labagiule|fraierule|fraiero|nesimtitule|nesimtito|magarule|magarito|mongolule|debilule|debilo|inutilule|incapabilule)\\b"
-     +"|\\bnu ai (?:creier|minte|nicio sansa|nici o sansa|cap)\\b|\\besti (?:slab|slaba|nul|nula|varza) la\\b")},
+     +"|\\bmananci ca (?:un|o) (?:porc|scroafa|vaca|animal|cal|magar|nesimtit|disperat)\\b|\\bmirosi (?:urat|a)\\b"
+     +"|\\bai (?:burta|nasul|coapsele|obrajii)(?: [a-z]+){0,1} (?:mare|mari)\\b")},
+  {cat:"insulte",label:"Îți spune ce ești (posibilă jignire)",neg:true,
+   re:/\besti (?:un|o|atat de|asa de|mare|cel mai|cea mai|foarte) (?!prieten|bun|buna|drag|frumos|frumoasa|super|minun|geniu|campion|elev|eleva|om|copil|pregatit)[a-z]{3,}\b/},
+  {cat:"insulte",label:"Folosește un cuvânt jignitor",neg:true,
+   re:new RegExp(NOTME+"\\b"+INSULT+"\\b(?! (?:am fost|a fost|au fost|sunt|eram|dispus|crescut|educat))")},
+  {cat:"insulte",label:"Îți spune să taci",
+   re:/\btaci\b|\binchide gura\b|\bgura\b(?= (?:ma|mai|ba|tu))/},
   {cat:"insulte",label:"Îți urează răul sau spune că te urăște",
-   re:/\bsa (?:dispari|mori|te ascunzi|pleci)\b|\bte urasc\b|\bnu te suport\b/},
+   re:/\bsa (?:dispari|te ascunzi|pleci)\b|\bdispari\b(?! din)|\bte urasc\b|\bnu te suport\b/},
+  {cat:"insulte",label:"Emoji batjocoritoare",
+   test:function(raw){ return /[\u{1F921}\u{1F595}\u{1F92E}\u{1F4A9}\u{1F437}\u{1F416}\u{1F43D}\u{1F922}]/u.test(raw) ? 1 : 0; }},
   {cat:"insulte",label:"Scris cu MAJUSCULE (țipăt)",
-   test:function(raw){ const w=raw.match(/\b[A-ZĂÂÎȘȚ]{3,}\b/g)||[]; return w.length>=3 ? w.length : 0; }}
+   test:function(raw){ const w=raw.match(/\b[A-ZĂÂÎȘȚ]{3,}\b/g)||[]; return w.length>=3 ? 1 : 0; }}
 ];
+const NEG=/(?:^|\s)nu (?:mai )?(?:esti |e |este |sunt |ai fost )?(?:asa |atat de |deloc )?$/;
 function analyze(text){
   const T=tokens(text).join(" ");
+  const used=[];                               /* bucăți de text deja numărate */
+  const overlaps=(a,b)=>used.some(([x,y])=>a<y&&b>x);
   const found=[];
   for(const r of RULES){
     let count=0;
@@ -298,26 +358,40 @@ function analyze(text){
       let m;
       while((m=g.exec(T))!==null){
         if(m[0].length===0){ g.lastIndex++; continue; }
-        /* dacă înainte scrie „nu” (ex. „nu ești prost”), nu numărăm */
-        if(r.neg && /(?:^|\s)nu (?:mai )?$/.test(T.slice(Math.max(0,m.index-8),m.index))) continue;
+        const a=m.index,b=a+m[0].length;
+        if(overlaps(a,b)) continue;
+        if(r.unless && r.unless.test(T.slice(b,b+40))) continue;   /* ex. „o să spun tuturor că ai luat premiul” */            /* aceeași jignire nu se numără de două ori */
+        if(r.neg && NEG.test(T.slice(Math.max(0,a-24),a))) continue;   /* „nu ești prost” */
+        used.push([a,b]);
         count++;
       }
     }else{
-      count=r.test(text)?1:0;
+      count=r.test(text);
     }
     if(count>0) found.push({cat:r.cat,word:r.label,count:count});
   }
   return found;
 }
+/* Punctaj: jignire sau excludere = 1 punct pentru fiecare apariție;
+   amenințare, șantaj sau îndemn la autovătămare = Foarte grav direct. */
+function scoreOf(found){
+  return found.reduce((s,f)=>s+CATS[f.cat].w*f.count,0);
+}
 function levelOf(found){
-  if(found.some(f=>f.cat==="amenintari"||f.cat==="santaj")) return 3;
-  if(!found.length) return 0;
-  const repeated=found.some(f=>f.count>1);
-  return (found.length>=2||repeated) ? 2 : 1;
+  if(found.some(f=>CATS[f.cat].w>=3)) return 3;
+  const p=scoreOf(found);
+  if(p>=2) return 2;
+  return p>=1 ? 1 : 0;
 }
 /*PURE-END*/
 
-const ORDER=["santaj","amenintari","excludere","insulte"];
+const ICONS=[
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.6" r=".6" fill="currentColor"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.2 2.5h7.6l5.7 5.7v7.6l-5.7 5.7H8.2l-5.7-5.7V8.2z"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.6" r=".6" fill="currentColor"/></svg>'
+];
+const ORDER=["autovatamare","santaj","amenintari","excludere","insulte"];
 const EXAMPLE="Ești prost și nimeni nu te vrea în grupul nostru.";
 const STEPS=[
   [],
@@ -337,7 +411,7 @@ function buildReport(msg,found,lvl){
   const d=new Date();
   const when=d.toLocaleDateString("ro-RO")+" "+d.toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit"});
   return [
-    "Raport FeelSafe",
+    "Raport SafeText",
     "Data: "+when,
     "Nivel: "+LEVELS[lvl].name,
     "Mesajul primit:",
@@ -362,30 +436,36 @@ function render(msg){
   const card=el("section","card result");
   card.dataset.level=String(lvl);
   const v=el("div","verdict");
-  const top=el("div","verdict-top");
+  const top=el("div","vhead");
+  const ic=el("div","vicon");
+  ic.innerHTML=ICONS[lvl];
+  top.appendChild(ic);
   const left=el("div");
   left.appendChild(el("p","eyebrow","Nivel de avertizare"));
   left.appendChild(el("h2","level-name",info.name));
   top.appendChild(left);
-  const meter=el("div","meter");
-  meter.setAttribute("role","img");
-  meter.setAttribute("aria-label","Nivel "+lvl+" din 3");
-  for(let i=1;i<=3;i++) meter.appendChild(el("span",i<=lvl?"on":""));
-  top.appendChild(meter);
   v.appendChild(top);
-  v.appendChild(el("p","verdict-text",info.text));
+  if(lvl>0){
+    const sc=el("div","scale");
+    sc.setAttribute("role","img");
+    sc.setAttribute("aria-label","Nivel "+lvl+" din 3");
+    ["Atenție","Grav","Foarte grav"].forEach((n,i)=>sc.appendChild(el("div",(i+1<=lvl?"on":"")+(i+1===lvl?" cur":""),n)));
+    v.appendChild(sc);
+  }
+  v.appendChild(el("p","verdict-text",found.some(f=>f.cat==="autovatamare")?SELFHARM_TEXT:info.text));
   card.appendChild(v);
 
   if(lvl>0){
     const body=el("div","result-body");
 
-    const found_g=el("div","group");
+    const found_g=el("div","panel");
     found_g.appendChild(el("h3","h-sm","Ce am găsit"));
     ORDER.forEach(cat=>{
       const items=found.filter(f=>f.cat===cat);
       if(!items.length) return;
       const g=el("div","group");
-      g.appendChild(el("p","eyebrow",CATS[cat].name));
+      g.dataset.cat=cat;
+      g.appendChild(el("p","eyebrow cathead",CATS[cat].name));
       const chips=el("div","chips");
       items.forEach(f=>{ const c=el("span","chip",f.word); c.dataset.cat=cat; chips.appendChild(c); });
       g.appendChild(chips);
@@ -393,9 +473,15 @@ function render(msg){
     });
     body.appendChild(found_g);
 
-    body.appendChild(el("p","reassure","Nu e vina ta! Un mesaj răutăcios spune ceva despre cel care îl scrie, nu despre tine."));
+    const rb=el("div","reassure-box");
+    rb.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>';
+    const rp=el("p");
+    rp.appendChild(el("strong",null,"Nu e vina ta! "));
+    rp.appendChild(document.createTextNode("Un mesaj răutăcios spune ceva despre cel care îl scrie, nu despre tine."));
+    rb.appendChild(rp);
+    body.appendChild(rb);
 
-    const steps=el("div","group");
+    const steps=el("div","panel");
     steps.appendChild(el("h3","h-sm","Ce faci acum"));
     const ol=el("ol","steps");
     STEPS[lvl].forEach(s=>{
@@ -408,7 +494,8 @@ function render(msg){
     body.appendChild(steps);
 
     const copyG=el("div","group");
-    const copyBtn=el("button","btn","Copiază un raport pentru un adult");
+    const copyBtn=el("button","btn copybtn");
+    copyBtn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2.5"/><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-7A2.5 2.5 0 0 0 4 5.5v9A2.5 2.5 0 0 0 6.5 17H8"/></svg><span>Copiază un raport pentru un adult</span>';
     copyBtn.type="button";
     const note=el("p","note");
     note.setAttribute("role","status");
