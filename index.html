@@ -410,7 +410,7 @@ const STEPS=[
   [],
   [["Păstrează dovada acestui mesaj.","Fă o captură de ecran!"],["Nu răspunde mesajului!",""]],
   [["Păstrează dovada acestui mesaj.","Fă o captură de ecran!"],["Nu răspunde mesajului!",""],["Blochează persoana!",""],["Vorbește cu un adult de încredere","(mama, tata, bunic, profesor)!"]],
-  [["Păstrează dovada acestui mesaj.","Fă o captură de ecran!"],["Nu răspunde și blochează persoana!",""],["Vorbește imediat cu un adult de încredere","(mama, tata, bunic, profesor)!"],["Serviciul „Telefonul Copilului”:","119"]]
+  [["Păstrează dovada acestui mesaj.","Fă o captură de ecran!"],["Nu răspunde mesajului!",""],["Blochează persoana!",""],["Vorbește imediat cu un adult de încredere","(mama, tata, bunic, profesor)! Poți suna și la 119."]]
 ];
 const $=id=>document.getElementById(id);
 function el(tag,cls,text){
@@ -573,7 +573,7 @@ function render(msg,ans){
     const steps=el("div","panel");
     steps.appendChild(el("h3","h-sm","Ce faci acum"));
     const ol=el("ol","steps");
-    STEPS[lvl].concat(extraTips(lvl,ans,found)).forEach(s=>{
+    STEPS[lvl].concat(extraTips(lvl,ans,found)).slice(0,4).forEach(s=>{
       const li=el("li");
       li.appendChild(el("strong",null,s[0]));
       if(s[1]) li.appendChild(document.createTextNode(" "+s[1]));
